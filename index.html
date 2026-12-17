@@ -1,1 +1,303 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WireGuard4582</title>
+<style>
+:root{--bg:#071323;--panel:#10233b;--field:#09182b;--text:#f1f7ff;--muted:#9eb5ce;--accent:#078cff;--line:#24558a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma;transition:.25s}
+button,input,select{font:inherit}
+button{border:0;border-radius:12px;padding:12px 17px;background:var(--accent);color:white;cursor:pointer}
+input,select{width:100%;padding:13px;margin:7px 0 13px;border:1px solid var(--line);border-radius:11px;background:var(--field);color:var(--text)}
+.login{min-height:100vh;display:grid;place-items:end center;padding:25px 15px 7vh;background:linear-gradient(#02081733,#020817ee),url('wg4582_battleground.jpg') center/cover}
+.loginbox{width:min(440px,100%);padding:25px;background:#07182bea;border:1px solid var(--accent);border-radius:23px;text-align:center;box-shadow:0 0 35px #078cff55;backdrop-filter:blur(12px)}
+.logo{font-size:30px;font-weight:bold;color:#42caff;margin:8px}
+.loginbox button{width:100%;padding:15px;font-size:17px}
+.hidden{display:none!important}
+.wrap{max-width:1000px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.brand{font-size:25px;font-weight:bold;color:#42caff}
+nav{display:flex;flex-wrap:wrap;gap:7px}
+nav button,.secondary{background:var(--panel);border:1px solid var(--line)}
+.card{background:var(--panel);padding:17px;border:1px solid var(--line);border-radius:17px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:var(--panel);padding:17px;border-radius:14px;border:1px solid var(--line)}
+.stat b{display:block;font-size:24px;color:#42caff;margin-top:8px}
+.item{background:var(--field);border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+.item strong{display:block;margin-bottom:9px}
+.tag{font-size:12px;color:#42caff;margin-left:8px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.danger{background:#a32c43}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:43px;height:38px;padding:0}
+.footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}.wrap{padding:12px}}
+</style>
+</head>
+<body>
 
+<section id="login" class="login">
+<div class="loginbox">
+<div style="font-size:42px;color:#42caff">♛</div>
+<div class="logo">WireGuard4582</div>
+<p>ورود به پنل مدیریت</p>
+<input id="username" placeholder="نام کاربری">
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="login()">ورود به پنل</button>
+<p style="color:#9eb5ce;font-size:12px">مدیریت کانفیگ‌ها • WireGuard4582</p>
+</div>
+</section>
+
+<main id="app" class="wrap hidden">
+<header>
+<div><div class="brand">WireGuard4582</div><small>پنل مدیریت کانفیگ</small></div>
+<nav>
+<button onclick="show('dashboard')">داشبورد</button>
+<button onclick="show('configs')">کانفیگ‌ها</button>
+<button onclick="show('settings')">تنظیمات</button>
+<button onclick="logout()" class="secondary">خروج</button>
+</nav>
+</header>
+
+<section id="dashboard">
+<div class="grid">
+<div class="stat">تعداد کانفیگ‌ها<b id="total">۴</b></div>
+<div class="stat">حجم ثبت‌شده<b id="volume">۸ GB</b></div>
+</div>
+<div class="card">
+<h3>مدیریت کانفیگ‌ها</h3>
+<p>کانفیگ‌های اصلی موجود در پنل</p>
+<button onclick="show('configs')">مشاهده کانفیگ‌ها</button>
+</div>
+</section>
+
+<section id="configs" class="hidden">
+<div class="card">
+<h3>کانفیگ‌های موجود</h3>
+<div id="list"></div>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="card">
+<h3>تغییر رمز پنل</h3>
+<input id="oldpass" type="password" placeholder="رمز فعلی">
+<input id="newpass" type="password" placeholder="رمز جدید">
+<button onclick="changePassword()">ذخیره رمز جدید</button>
+</div>
+<div class="card">
+<h3>تغییر تم کل پنل</h3>
+<div class="colors">
+<button style="background:#078cff" onclick="theme('blue')"></button>
+<button style="background:#984cff" onclick="theme('purple')"></button>
+<button style="background:#e3435b" onclick="theme('red')"></button>
+<button style="background:#16a77a" onclick="theme('green')"></button>
+<button style="background:#e88a2e" onclick="theme('orange')"></button>
+<button style="background:#eee" onclick="theme('light')"></button>
+</div>
+</div>
+</section>
+
+<div class="footer">
+سازنده پنل:
+<a href="https://t.me/ARXON1GAMING" style="color:#42caff">@ARXON1GAMING</a>
+<br>WireGuard4582
+</div>
+</main>
+
+<script>
+const ORIGINAL_CONFIGS = {
+"FAST": `# REX WireGuard Panel
+# Config: dadas123
+# User: dark
+# Server: تانل-مستقیم
+# Volume: 2 GB
+# Days: 100
+
+[Interface]
+PrivateKey = IJgNIbDnr6HAq9VgwFUXxbQ5FG/pT5PzOJ1D4Mp7B2M=
+Address = 10.8.185.104/32
+DNS = 1.1.1.2, 138.68.115.63
+MTU = 1420
+
+[Peer]
+PublicKey = aB3cD6eF9gH2iJ5kL8mN1oP4qR7sT0uV3wX6yZ9aB2c=
+AllowedIPs = 29.108.119.174/32, 59.200.75.0/24
+Endpoint = 87.107.206.15:51820
+PersistentKeepalive = 25`,
+
+"Singapore": `# REX WireGuard Panel
+# Config: dadas123
+# User: dark
+# Server: تانل
+# Volume: 2 GB
+# Days: 100
+
+[Interface]
+PrivateKey = IJgNIbDnr6HAq9VgwFUXxbQ5FG/pT5PzOJ1D4Mp7B2M=
+Address = 10.112.80.68/32
+DNS = 79.59.88.13, 87.107.206.16
+MTU = 1420
+
+[Peer]
+PublicKey = aB3cD6eF9gH2iJ5kL8mN1oP4qR7sT0uV3wX6yZ9aB2c=
+AllowedIPs = 244.145.250.72/32, 25.43.237.0/24
+Endpoint = 87.107.206.16:51820
+PersistentKeepalive = 25`,
+
+"UAE": `# REX WireGuard Panel
+# Config: dadas123
+# User: dark
+# Server: مستقیم
+# Volume: 2 GB
+# Days: 100
+
+[Interface]
+PrivateKey = IJgNIbDnr6HAq9VgwFUXxbQ5FG/pT5PzOJ1D4Mp7B2M=
+Address = 10.66.216.140/32
+DNS = 87.107.206.15, 87.107.206.16
+MTU = 1420
+
+[Peer]
+PublicKey = aB3cD6eF9gH2iJ5kL8mN1oP4qR7sT0uV3wX6yZ9aB2c=
+AllowedIPs = 29.108.119.174/32, 59.200.75.0/24
+Endpoint = 87.107.206.15:51820
+PersistentKeepalive = 25`,
+
+"Turkey": `# REX WireGuard Panel
+# Config: dadas123
+# User: dark
+# Server: اسپوف
+# Volume: 2 GB
+# Days: 100
+
+[Interface]
+PrivateKey = IJgNIbDnr6HAq9VgwFUXxbQ5FG/pT5PzOJ1D4Mp7B2M=
+Address = 10.8.185.27/32
+DNS = 87.107.206.16, 94.183.166.217
+MTU = 1420
+
+[Peer]
+PublicKey = aB3cD6eF9gH2iJ5kL8mN1oP4qR7sT0uV3wX6yZ9aB2c=
+AllowedIPs = 29.108.119.174/32, 59.200.75.0/24
+Endpoint = 87.107.206.15:51820
+PersistentKeepalive = 25`
+};
+
+let configs=JSON.parse(localStorage.getItem('wg4582_configs')||'null');
+if(!configs){
+configs=Object.keys(ORIGINAL_CONFIGS).map((name,i)=>({
+name,enabled:true,gb:2,days:100,base:name
+}));
+}
+
+let pass=localStorage.getItem('wg4582_password')||'ARXON';
+
+function login(){
+if(username.value==='ARXONLEADER'&&password.value===pass){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+render();
+}else alert('نام کاربری یا رمز اشتباه است');
+}
+
+function logout(){
+document.getElementById('app').classList.add('hidden');
+document.getElementById('login').classList.remove('hidden');
+}
+
+function show(id){
+['dashboard','configs','settings'].forEach(x=>
+document.getElementById(x).classList.toggle('hidden',x!==id));
+}
+
+function save(){
+localStorage.setItem('wg4582_configs',JSON.stringify(configs));
+render();
+}
+
+function render(){
+document.getElementById('total').textContent=configs.length;
+document.getElementById('volume').textContent=
+configs.reduce((a,c)=>a+(+c.gb||0),0)+' GB';
+
+document.getElementById('list').innerHTML=configs.map((c,i)=>`
+<div class="item">
+<strong>${safe(c.name)}</strong>
+<span class="tag">${safe(c.base)}</span>
+<span class="tag">${c.gb} GB</span>
+<span class="tag">${c.days} روز</span>
+<span class="tag">${c.enabled?'فعال':'غیرفعال در فهرست'}</span>
+<div class="actions">
+<button onclick="downloadConfig(${i})">دانلود فایل CONF</button>
+<button class="secondary" onclick="renameConfig(${i})">تغییر نام</button>
+<button class="secondary" onclick="toggleConfig(${i})">${c.enabled?'غیرفعال':'فعال'}</button>
+<button class="danger" onclick="deleteConfig(${i})">حذف</button>
+</div>
+</div>`).join('');
+}
+
+function downloadConfig(i){
+const c=configs[i];
+const content=ORIGINAL_CONFIGS[c.base];
+const blob=new Blob([content],{type:'text/plain'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download=c.name.replace(/[^\w\u0600-\u06FF-]/g,'_')+'.conf';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function renameConfig(i){
+const n=prompt('نام جدید کانفیگ را وارد کن',configs[i].name);
+if(n&&n.trim()){configs[i].name=n.trim();save();}
+}
+
+function toggleConfig(i){
+configs[i].enabled=!configs[i].enabled;
+save();
+}
+
+function deleteConfig(i){
+if(confirm('از فهرست پنل حذف شود؟')){
+configs.splice(i,1);
+save();
+}
+}
+
+function changePassword(){
+if(document.getElementById('oldpass').value!==pass){
+alert('رمز فعلی اشتباه است');return;
+}
+const n=document.getElementById('newpass').value;
+if(n.length<4){alert('رمز جدید کوتاه است');return;}
+pass=n;
+localStorage.setItem('wg4582_password',pass);
+alert('رمز پنل تغییر کرد');
+oldpass.value='';newpass.value='';
+}
+
+function theme(t){
+const palettes={
+blue:['#071323','#10233b','#09182b','#f1f7ff','#9eb5ce','#078cff','#24558a'],
+purple:['#130c20','#28183d','#1c102d','#f8f1ff','#c0a8dc','#984cff','#68418d'],
+red:['#1d0b12','#381722','#250e17','#fff0f2','#d5aab3','#e3435b','#85404e'],
+green:['#071a13','#123528','#0b241a','#effff6','#a3cdb7','#16a77a','#286c53'],
+orange:['#1b1108','#382414','#241708','#fff6eb','#d8b994','#e88a2e','#895a2b'],
+light:['#eef3fa','#ffffff','#f6f8fc','#17263a','#60748d','#287bd5','#c5d4e7']
+};
+const p=palettes[t]||palettes.blue;
+['--bg','--panel','--field','--text','--muted','--accent','--line'].forEach((v,i)=>document.documentElement.style.setProperty(v,p[i]));
+localStorage.setItem('wg4582_theme',t);
+}
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+theme(localStorage.getItem('wg4582_theme')||'blue');
+render();
+</script>
+</body>
+  </html>
